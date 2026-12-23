@@ -22,9 +22,9 @@ Use the first route that is available, in this order. They return the same field
 |---|---|---|
 | Vobiz MCP Server | tools such as `list_call_records`, `get_number_health`, `list_transactions`, `get_account_balance` are present | Headline numbers and reports up to a few thousand rows, inside Claude, ChatGPT, Cursor and other MCP clients |
 | `vobiz` CLI | `vobiz --version` works and `vobiz account show` returns the account | Bulk pulls: `vobiz cdr export --all`, `vobiz account transactions list --all`, CSV on disk |
-| REST API with curl | `$AUTH_ID` and `$AUTH_TOKEN` are set | Everything else, and the only route for the Campaign Manager and partner endpoints |
+| REST API with curl | the person runs the request with their own credentials | Everything else, and the only route for the Campaign Manager and partner endpoints |
 
-Credentials come from the MCP connection, the CLI profile, or environment variables. Never print, persist or commit a token, and never write one into a report file. The account ID (`MA_XXXXXXXX` or `SA_XXXXXX`) may appear in reports; the token may not.
+Credentials come from the Vobiz MCP sign-in or the person's own `vobiz` CLI login. Never read a token from environment variables, files or keychains on the person's machine, and never ask them to paste one into the chat. Never print, persist or commit a token, and never write one into a report file. The account ID (`MA_XXXXXXXX` or `SA_XXXXXX`) may appear in reports; the token may not.
 
 ## Define the outcomes once
 
@@ -148,21 +148,23 @@ Before generating, check the index. Reuse a report for the same account, type, p
 
 ## Recipes
 
+Examples use the placeholders `MA_XXXXXXXX` and `YOUR_AUTH_TOKEN`. The person runs them with their own Auth ID and Auth Token; never read a token from environment variables, files or keychains on their machine.
+
 Headline numbers for a range in one call (the summary ignores paging):
 ```bash
-curl -sG "https://api.vobiz.ai/api/v1/Account/$AUTH_ID/cdr" \
+curl -sG "https://api.vobiz.ai/api/v1/Account/MA_XXXXXXXX/cdr" \
   --data-urlencode "start_date=2026-10-15" --data-urlencode "end_date=2026-10-21" \
   --data-urlencode "call_direction=outbound" --data-urlencode "per_page=1" \
-  -H "X-Auth-ID: $AUTH_ID" -H "X-Auth-Token: $AUTH_TOKEN" | jq '.summary'
+  -H "X-Auth-ID: MA_XXXXXXXX" -H "X-Auth-Token: YOUR_AUTH_TOKEN" | jq '.summary'
 ```
 
 Export the rows for local cuts:
 ```bash
 mkdir -p vobiz-reports/data
-curl -sG "https://api.vobiz.ai/api/v1/Account/$AUTH_ID/cdr/export" \
+curl -sG "https://api.vobiz.ai/api/v1/Account/MA_XXXXXXXX/cdr/export" \
   --data-urlencode "start_date=2026-10-20" --data-urlencode "end_date=2026-10-21" \
-  -H "X-Auth-ID: $AUTH_ID" -H "X-Auth-Token: $AUTH_TOKEN" \
-  -o vobiz-reports/data/2026-10-22_${AUTH_ID}_cdr_2026-10-20_to_2026-10-21.csv
+  -H "X-Auth-ID: MA_XXXXXXXX" -H "X-Auth-Token: YOUR_AUTH_TOKEN" \
+  -o vobiz-reports/data/2026-10-22_MA_XXXXXXXX_cdr_2026-10-20_to_2026-10-21.csv
 ```
 With the CLI: `vobiz cdr export --from 2026-10-20 --to 2026-10-21 --direction outbound --out <same path>`.
 
@@ -190,10 +192,10 @@ for k in sorted(by):
 
 Per-number performance (loop the owned numbers through the health endpoint):
 ```bash
-curl -sG "https://api.vobiz.ai/api/v1/Account/$AUTH_ID/numbers" --data-urlencode "per_page=100" \
-  -H "X-Auth-ID: $AUTH_ID" -H "X-Auth-Token: $AUTH_TOKEN" | jq -r '.items[].e164' | while read n; do
-  curl -sG "https://api.vobiz.ai/api/v1/account/$AUTH_ID/numbers/$(printf %s "$n" | sed 's/+/%2B/')/health" \
-    --data-urlencode "days=30" -H "X-Auth-ID: $AUTH_ID" -H "X-Auth-Token: $AUTH_TOKEN" \
+curl -sG "https://api.vobiz.ai/api/v1/Account/MA_XXXXXXXX/numbers" --data-urlencode "per_page=100" \
+  -H "X-Auth-ID: MA_XXXXXXXX" -H "X-Auth-Token: YOUR_AUTH_TOKEN" | jq -r '.items[].e164' | while read n; do
+  curl -sG "https://api.vobiz.ai/api/v1/account/MA_XXXXXXXX/numbers/$(printf %s "$n" | sed 's/+/%2B/')/health" \
+    --data-urlencode "days=30" -H "X-Auth-ID: MA_XXXXXXXX" -H "X-Auth-Token: YOUR_AUTH_TOKEN" \
     | jq -c '{e164, is_spam, usage_status, calls: .summary.total_calls, answered: .summary.answered_calls, answer_rate: .summary.answer_rate, minutes: .summary.total_minutes}'
 done
 ```
@@ -201,15 +203,15 @@ Numbers with zero calls in the window are **idle**: list them with `monthly_fee`
 
 Spend by charge type and the daily cut:
 ```bash
-curl -sG "https://api.vobiz.ai/api/v1/Account/$AUTH_ID/transactions" \
+curl -sG "https://api.vobiz.ai/api/v1/Account/MA_XXXXXXXX/transactions" \
   --data-urlencode "from_date=2026-10-01T00:00:00+05:30" --data-urlencode "to_date=2026-10-21T23:59:59+05:30" \
-  --data-urlencode "per_page=1" -H "X-Auth-ID: $AUTH_ID" -H "X-Auth-Token: $AUTH_TOKEN" | jq '.summary'
+  --data-urlencode "per_page=1" -H "X-Auth-ID: MA_XXXXXXXX" -H "X-Auth-Token: YOUR_AUTH_TOKEN" | jq '.summary'
 ```
 Then pull rows with `per_page=1000` and `type=debit` for the by-day table. `reference` values like `cdr:<uuid>` join a charge to its CDR.
 
-Balance and runway: `GET /api/v1/Account/$AUTH_ID/balance/INR` gives `available_balance`, `reserved_funds`, `credit_limit`, `is_postpaid` and `low_balance_threshold`. Runway in days = available balance / (last 7 days of debits / 7). Flag runway under 7 days at the top of the Summary.
+Balance and runway: `GET /api/v1/Account/MA_XXXXXXXX/balance/INR` gives `available_balance`, `reserved_funds`, `credit_limit`, `is_postpaid` and `low_balance_threshold`. Runway in days = available balance / (last 7 days of debits / 7). Flag runway under 7 days at the top of the Summary.
 
-Campaign report: `GET /api/v1/account/$AUTH_ID/campaigns/<id>` for status, health and counters, `.../contacts?status=<s>` with `limit=1` per status for the funnel (`pending`, `dialling`, `answered`, `no_answer`, `busy`, `failed`, `retry_pending`, `expired`), `.../calls` for attempts, `.../pool` for number eligibility, and the CDR export with `campaign_id=<id>` for cost and quality. The results CSV at `.../results` has `attempt_number` and `answered_at` per contact.
+Campaign report: `GET /api/v1/account/MA_XXXXXXXX/campaigns/<id>` for status, health and counters, `.../contacts?status=<s>` with `limit=1` per status for the funnel (`pending`, `dialling`, `answered`, `no_answer`, `busy`, `failed`, `retry_pending`, `expired`), `.../calls` for attempts, `.../pool` for number eligibility, and the CDR export with `campaign_id=<id>` for cost and quality. The results CSV at `.../results` has `attempt_number` and `answered_at` per contact.
 
 ## Pitfalls
 
