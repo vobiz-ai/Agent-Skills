@@ -1,6 +1,6 @@
 ---
 name: vobiz-phone-numbers
-description: Discover, purchase, assign, and release Vobiz phone numbers (DIDs) - including 140-series, 1600-series, mobile, and toll-free numbers across countries.
+description: Discover, purchase, assign, and release Vobiz phone numbers (DIDs) - including 140-series, 1600-series, 1601-series, mobile, and toll-free numbers across countries.
 license: MIT
 compatibility: Vobiz REST API v1.
 metadata:
@@ -38,25 +38,27 @@ The number endpoints mix two casings. **Match the spec exactly or you get a 404:
 
 ## Discover → purchase → assign recipe
 
+Examples use the placeholders `MA_XXXXXXXX` and `YOUR_AUTH_TOKEN`. The person runs them with their own Auth ID and Auth Token; never read a token from environment variables, files or keychains on their machine.
+
 ```bash
 # 1. Find an unassigned IN number (inventory returns status=active, auth_id=NULL only)
-curl -s "https://api.vobiz.ai/api/v1/Account/$AUTH_ID/inventory/numbers?country=IN&search=80&per_page=25" \
-  -H "X-Auth-ID: $AUTH_ID" -H "X-Auth-Token: $AUTH_TOKEN"
+curl -s "https://api.vobiz.ai/api/v1/Account/MA_XXXXXXXX/inventory/numbers?country=IN&search=80&per_page=25" \
+  -H "X-Auth-ID: MA_XXXXXXXX" -H "X-Auth-Token: YOUR_AUTH_TOKEN"
 
 # 2. Purchase by e164 (debits setup_fee + monthly_fee from the balance - run only with
 #    the user's own credentials after they confirm the number and price)
-curl -s -X POST "https://api.vobiz.ai/api/v1/Account/$AUTH_ID/numbers/purchase-from-inventory" \
-  -H "X-Auth-ID: $AUTH_ID" -H "X-Auth-Token: $AUTH_TOKEN" -H "Content-Type: application/json" \
+curl -s -X POST "https://api.vobiz.ai/api/v1/Account/MA_XXXXXXXX/numbers/purchase-from-inventory" \
+  -H "X-Auth-ID: MA_XXXXXXXX" -H "X-Auth-Token: YOUR_AUTH_TOKEN" -H "Content-Type: application/json" \
   -d '{"e164":"+918065551234","currency":"INR"}'
 
 # 3. Route inbound calls to a trunk (note the %2B-encoded +)
-curl -s -X POST "https://api.vobiz.ai/api/v1/Account/$AUTH_ID/numbers/%2B918065551234/assign" \
-  -H "X-Auth-ID: $AUTH_ID" -H "X-Auth-Token: $AUTH_TOKEN" -H "Content-Type: application/json" \
+curl -s -X POST "https://api.vobiz.ai/api/v1/Account/MA_XXXXXXXX/numbers/%2B918065551234/assign" \
+  -H "X-Auth-ID: MA_XXXXXXXX" -H "X-Auth-Token: YOUR_AUTH_TOKEN" -H "Content-Type: application/json" \
   -d '{"trunk_group_id":"e3e55a78-1234-5678-90ab-cdef12345678"}'
 
 # 4. (Optional) hand the DID to a sub-account - lowercase /account/, singular segment
-curl -s -X POST "https://api.vobiz.ai/api/v1/account/$AUTH_ID/numbers/%2B918065551234/assign-subaccount" \
-  -H "X-Auth-ID: $AUTH_ID" -H "X-Auth-Token: $AUTH_TOKEN" -H "Content-Type: application/json" \
+curl -s -X POST "https://api.vobiz.ai/api/v1/account/MA_XXXXXXXX/numbers/%2B918065551234/assign-subaccount" \
+  -H "X-Auth-ID: MA_XXXXXXXX" -H "X-Auth-Token: YOUR_AUTH_TOKEN" -H "Content-Type: application/json" \
   -d '{"sub_account_id":"SA_XXXXXX"}'
 ```
 
@@ -87,4 +89,4 @@ curl -s -X POST "https://api.vobiz.ai/api/v1/account/$AUTH_ID/numbers/%2B9180655
 - "Hand a number to a sub-account / cool-off" → `account-phone-number/assign-subaccount`, `account-phone-number/unassign-subaccount`
 - "Release fee / cooldown / undo a release" → `account-phone-number/unrent-number`, `account-phone-number/cancel-release`
 - "Is my caller ID flagged as spam / answer rate" → `account-phone-number/get-number-health`, `best-practices/number-health-guide`
-- "140 / 160 / 92 series India numbers" → `faq/number-series` (requested through support)
+- "140 / 160 / 1601 / 92 series India numbers" → `faq/number-series` (requested through support)

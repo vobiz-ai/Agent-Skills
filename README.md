@@ -86,8 +86,10 @@ discovery: `name`, `description`, `license`, `compatibility`, and `metadata`
 | [`vobiz-reports`](./skills/vobiz-reports/SKILL.md) | Account reports | Generates dated Markdown reports from Vobiz account data - connected and not-connected calls, answer and connect rates, hangup causes, per-number performance, call quality, spend, balance and runway, campaign outcomes, SMS and WhatsApp delivery, and sub-account usage |
 | [`vobiz-campaign-planner`](./skills/vobiz-campaign-planner/SKILL.md) | Campaign planning | Plans and runs an outbound voice campaign end to end - sizing against concurrency and balance, caller ID choice, calling window and retry policy, cost estimate, list cleaning, Campaign Manager API setup, monitoring, and a closing results report |
 
-Skills provide instructions, not credentials. Keep `X-Auth-ID` and
-`X-Auth-Token` in environment variables or a secret manager.
+Skills provide instructions, not credentials. No skill reads a token from your
+machine: examples use the placeholders `MA_XXXXXXXX` and `YOUR_AUTH_TOKEN`, and
+for live account data the skills use the Vobiz MCP Server, where you sign in
+with Vobiz.
 
 ## How it works
 
@@ -407,8 +409,8 @@ directory name is the skill name and must match the `name` in the frontmatter.
 
 - **Skills contain instructions, never credentials.** Nothing in this repository
   holds a Vobiz token, and no skill asks an agent to embed one in generated code.
-  `X-Auth-ID` and `X-Auth-Token` belong in environment variables or a secret
-  manager, and the agent instructions say so explicitly.
+  No skill reads credentials from your machine; examples use placeholders, and
+  the agent instructions say so explicitly.
 - **Confirmation before consequences.** Every skill inherits the safeguard in
   [`AGENTS.md`](./AGENTS.md): show the target account, resource, and expected
   effect before a write, and require explicit confirmation before purchasing or

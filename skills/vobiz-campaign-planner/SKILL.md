@@ -39,7 +39,7 @@ Before choosing anything, load `vobiz-reports` and check `vobiz-reports/index.md
 | `balance` and `spend` | Available balance, daily burn, runway |
 | `capacity` | Concurrency in use against the limit, peak hour |
 
-Also read `GET /api/v1/auth/me` for `pricing_tier` (rate per minute, billing increment, minimum duration), `concurrent_calls_limit`, `cps_limit` and `timezone`, and `GET /api/v1/account/$AUTH_ID/capacity` for `concurrent_free` and `running_campaigns`. A new account with no history uses the defaults in this skill and says so in the plan.
+Also read `GET /api/v1/auth/me` for `pricing_tier` (rate per minute, billing increment, minimum duration), `concurrent_calls_limit`, `cps_limit` and `timezone`, and `GET /api/v1/account/MA_XXXXXXXX/capacity` for `concurrent_free` and `running_campaigns`. A new account with no history uses the defaults in this skill and says so in the plan.
 
 ## Size the campaign
 
@@ -48,7 +48,7 @@ Work the arithmetic in the plan so the person can change an input and see the ef
 - **Attempts** = contacts × (1 + expected retry share). Expected retry share comes from the not-connected share in `connectivity` (default 0.6 when there is no history), capped by `retry_attempts`.
 - **Handle time** = average `ring_time` + average `billsec` for connected calls, or `ring_time` alone for the rest; take both from the CDR export. Default 45 seconds when unknown.
 - **Throughput per hour** = `max_concurrent` × 3600 / handle time. `max_concurrent` can never exceed `concurrent_free`, and should leave headroom for inbound traffic and other campaigns.
-- **Hours needed** = attempts / throughput per hour. Compare with the calling window × days until the deadline. If it does not fit, the options are more concurrency (price it with `GET /api/v1/accounts/$AUTH_ID/channel-pricing-preview?resource_type=concurrent_calls&quantity=N`), a longer window, or a smaller list; present all three with cost.
+- **Hours needed** = attempts / throughput per hour. Compare with the calling window × days until the deadline. If it does not fit, the options are more concurrency (price it with `GET /api/v1/accounts/MA_XXXXXXXX/channel-pricing-preview?resource_type=concurrent_calls&quantity=N`), a longer window, or a smaller list; present all three with cost.
 - **Cost estimate** per attempt = connect rate × (expected billsec / 60, rounded up to the billing increment) × rate per minute, plus the non-connected fee when the tier charges one, plus streaming, recording or transcription rates if the flow uses them. Multiply by attempts, add number rentals and any purchased capacity, and compare with `available_balance`. If the estimate exceeds half the balance, recommend a top-up before launch so `balance_insufficient` cannot pause the campaign midway.
 
 ## Choose the caller IDs
@@ -65,7 +65,7 @@ Rank the owned numbers from `number-performance`. Keep numbers whose 30-day answ
 
 **Pool size** = planned calls per day / per-number daily cap, rounded up. The default cap in the plan is 300 calls per number per day; the person can raise it, and the campaign enforces whatever `pool_max_calls_per_day` is set to.
 
-**Buy numbers when** the usable pool is smaller than the pool size, there is no number in the destination region, or every usable number is already committed to another campaign. Search `GET /api/v1/Account/$AUTH_ID/inventory/numbers?country=IN&per_page=100` (add `search` for a prefix), list the candidates with `setup_fee`, `monthly_fee`, `currency`, `aadhaar_verification_required` and the lead time that implies, total the recurring cost, and ask for confirmation before `POST .../numbers/purchase-from-inventory`. A purchase starts a monthly charge; say so in the plan. Hand the purchase itself to `vobiz-phone-numbers`.
+**Buy numbers when** the usable pool is smaller than the pool size, there is no number in the destination region, or every usable number is already committed to another campaign. Search `GET /api/v1/Account/MA_XXXXXXXX/inventory/numbers?country=IN&per_page=100` (add `search` for a prefix), list the candidates with `setup_fee`, `monthly_fee`, `currency`, `aadhaar_verification_required` and the lead time that implies, total the recurring cost, and ask for confirmation before `POST .../numbers/purchase-from-inventory`. A purchase starts a monthly charge; say so in the plan. Hand the purchase itself to `vobiz-phone-numbers`.
 
 ## Choose the window, pace and retries
 

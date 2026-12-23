@@ -10,7 +10,7 @@ metadata:
 
 # Vobiz API
 
-Use the Vobiz API at `https://api.vobiz.ai/api/v1`. Authenticate server-side requests with `X-Auth-ID` and `X-Auth-Token`. Read credentials from environment variables or a secret manager. Never print, persist, or commit tokens.
+Use the Vobiz API at `https://api.vobiz.ai/api/v1`. Authenticate server-side requests with `X-Auth-ID` and `X-Auth-Token`. In the application code you write, load credentials from the app's own secret manager or config; never hard-code them. Don't read the person's credentials from their machine yourself. Never print, persist, or commit tokens.
 
 ## Route the task
 

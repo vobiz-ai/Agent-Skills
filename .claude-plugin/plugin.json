@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "vobiz",
   "displayName": "Vobiz",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Build programmable voice, SIP trunking, phone-number, SMS, WhatsApp, and AI voice-agent integrations with Vobiz.",
   "author": {
     "name": "Vobiz",

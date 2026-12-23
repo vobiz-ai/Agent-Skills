@@ -77,28 +77,30 @@ SIP / network: `bridge_uuid` (nullable), `sip_call_id`, `sip_user_agent` (nullab
 
 ## Recipes
 
+Examples use the placeholders `MA_XXXXXXXX` and `YOUR_AUTH_TOKEN`. The person runs them with their own Auth ID and Auth Token; never read a token from environment variables, files or keychains on their machine.
+
 List a date range, page 2, 50/page:
 ```bash
-curl -G "https://api.vobiz.ai/api/v1/Account/$AUTH_ID/cdr" \
+curl -G "https://api.vobiz.ai/api/v1/Account/MA_XXXXXXXX/cdr" \
   --data-urlencode "start_date=2026-03-01" \
   --data-urlencode "end_date=2026-03-17" \
   --data-urlencode "page=2" --data-urlencode "per_page=50" \
-  -H "X-Auth-ID: $AUTH_ID" -H "X-Auth-Token: $AUTH_TOKEN"
+  -H "X-Auth-ID: MA_XXXXXXXX" -H "X-Auth-Token: YOUR_AUTH_TOKEN"
 ```
 
 Search outbound calls from one number, echo the filters:
 ```bash
-curl -G "https://api.vobiz.ai/api/v1/Account/$AUTH_ID/cdr/search" \
+curl -G "https://api.vobiz.ai/api/v1/Account/MA_XXXXXXXX/cdr/search" \
   --data-urlencode "call_direction=outbound" \
   --data-urlencode "from_number=919876543210" \
-  -H "X-Auth-ID: $AUTH_ID" -H "X-Auth-Token: $AUTH_TOKEN"
+  -H "X-Auth-ID: MA_XXXXXXXX" -H "X-Auth-Token: YOUR_AUTH_TOKEN"
 ```
 
 Export filtered CDRs to a CSV file (no `Accept: application/json`):
 ```bash
-curl -G "https://api.vobiz.ai/api/v1/Account/$AUTH_ID/cdr/export" \
+curl -G "https://api.vobiz.ai/api/v1/Account/MA_XXXXXXXX/cdr/export" \
   --data-urlencode "start_date=2026-03-01" --data-urlencode "end_date=2026-03-17" \
-  -H "X-Auth-ID: $AUTH_ID" -H "X-Auth-Token: $AUTH_TOKEN" \
+  -H "X-Auth-ID: MA_XXXXXXXX" -H "X-Auth-Token: YOUR_AUTH_TOKEN" \
   -o cdrs.csv
 ```
 
@@ -106,9 +108,9 @@ Walk every page until `has_next` is false (jq):
 ```bash
 page=1
 while :; do
-  resp=$(curl -sG "https://api.vobiz.ai/api/v1/Account/$AUTH_ID/cdr" \
+  resp=$(curl -sG "https://api.vobiz.ai/api/v1/Account/MA_XXXXXXXX/cdr" \
     --data-urlencode "page=$page" --data-urlencode "per_page=100" \
-    -H "X-Auth-ID: $AUTH_ID" -H "X-Auth-Token: $AUTH_TOKEN")
+    -H "X-Auth-ID: MA_XXXXXXXX" -H "X-Auth-Token: YOUR_AUTH_TOKEN")
   echo "$resp" | jq -c '.data[]'
   [ "$(echo "$resp" | jq '.pagination.has_next')" = "true" ] || break
   page=$((page+1))
@@ -117,8 +119,8 @@ done
 
 Get a single CDR by its uuid (taken from `data[].uuid`):
 ```bash
-curl "https://api.vobiz.ai/api/v1/Account/$AUTH_ID/cdr/$CALL_UUID" \
-  -H "X-Auth-ID: $AUTH_ID" -H "X-Auth-Token: $AUTH_TOKEN"
+curl "https://api.vobiz.ai/api/v1/Account/MA_XXXXXXXX/cdr/$CALL_UUID" \
+  -H "X-Auth-ID: MA_XXXXXXXX" -H "X-Auth-Token: YOUR_AUTH_TOKEN"
 ```
 
 ## Pitfalls

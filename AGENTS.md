@@ -32,7 +32,7 @@ limit, or product behavior may have changed. Never invent an API path or field.
 - Use the REST base URL `https://api.vobiz.ai/api/v1`.
 - Authenticate server-side requests with `X-Auth-ID` and `X-Auth-Token` unless
   the referenced endpoint explicitly documents another supported method.
-- Read credentials from environment variables or a secret manager.
+- In the application code you write, load credentials from the app's secret manager or config. Never read the person's credentials from their machine yourself.
 - Never print, persist, commit, or place credentials in examples.
 - Preserve API path casing exactly. `/Account/`, `/account/`, and `/accounts/`
   are not interchangeable.

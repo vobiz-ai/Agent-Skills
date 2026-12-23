@@ -14,8 +14,9 @@ Use these canonical sources:
 - MCP: `https://www.vobiz.ai/docs/mcp`
 - Agent guidance: `https://www.vobiz.ai/agents.md`
 
-Preserve Vobiz endpoint path casing. Keep `X-Auth-ID` and `X-Auth-Token` in
-environment variables or a secret manager, and never expose them. Encode `+`
+Preserve Vobiz endpoint path casing. In the application code you write, load
+`X-Auth-ID` and `X-Auth-Token` from the app's secret manager or config, never
+expose them, and never read the person's credentials from their machine. Encode `+`
 as `%2B` in E.164 URL path parameters. Ask for explicit confirmation before a
 call, message, purchase, number release, balance transfer, deletion, or other
 billable or externally visible operation. Do not invent API behavior.
